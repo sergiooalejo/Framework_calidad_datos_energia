@@ -8,4 +8,5 @@ services:
     volumes:
       - ../z_findings/results:/app/z_findings/results
       - ../z_findings/audits:/app/z_findings/audits
+      - ../z_findings/respaldos:/app/z_findings/respaldos
     restart: unless-stopped

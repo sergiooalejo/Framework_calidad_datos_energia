@@ -39,3 +39,4 @@ Thumbs.db
 /repositorio/**/build/
 /repositorio/**/.coverage
 /repositorio/**/htmlcov/
+/repositorio/z_findings/respaldos/

@@ -14,6 +14,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "src"))
 from framework_calidad.consola import seeds_for_stage
+from framework_calidad.flujo_completo import ejecutar as ejecutar_completo, estado_muestra, PASOS
 
 OUTPUTS = ROOT / "z_findings/results"
 RULE_CONFIG = OUTPUTS / "calidad" / "matriz_oe1.yaml"
@@ -95,8 +96,25 @@ with st.sidebar:
 
 st.sidebar.divider()
 st.sidebar.subheader("Ejecución controlada")
+st.sidebar.caption("El análisis completo guarda una copia de los resultados anteriores y puede tardar varios minutos.")
+confirmar_completo = st.sidebar.checkbox("Confirmo ejecutar el análisis completo")
+if st.sidebar.button("Ejecutar análisis completo", disabled=not confirmar_completo):
+    with st.status("Preparando respaldo y análisis...", expanded=True) as estado:
+        try:
+            def avance(numero, nombre):
+                estado.update(label=f"Paso {numero} de {len(PASOS)}: {nombre}")
+                st.write(f"Paso {numero} de {len(PASOS)}: {nombre}")
+            respaldo = ejecutar_completo(ROOT, avance)
+            st.cache_data.clear()
+            estado.update(label="Análisis completo verificado", state="complete")
+            st.success(f"Terminado. Respaldo y registro: {respaldo.relative_to(ROOT)}. Pulsa Rerun para ver los resultados actualizados.")
+            st.info("La revisión externa de alertas y la aprobación académica siguen pendientes. " + estado_muestra(ROOT))
+        except (RuntimeError, OSError) as exc:
+            estado.update(label="El análisis se detuvo", state="error")
+            st.error(str(exc))
 st.sidebar.caption("Selecciona una etapa autorizada. La ejecución puede actualizar archivos en z_findings/results/.")
 stages = {
+    "Generar una nueva muestra de alertas EPM (hito 6)": "muestra-h6",
     "Hito 4: comparación CV y scorecard vigentes": "hito4",
     "Verificar resultados del Hito 4": "hito4-verificar",
     "1. Trazabilidad": "trazabilidad",

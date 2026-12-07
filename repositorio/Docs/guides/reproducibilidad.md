@@ -60,6 +60,21 @@ figuras o archivos comprimidos, ni igualdad numérica bit a bit entre plataforma
 
 ## Docker
 
+### Análisis completo desde el tablero
+
+En **Ejecución controlada**, marca la confirmación y pulsa **Ejecutar análisis completo**.
+Se verifican las entradas, se ejecutan y verifican los hitos 3 y 4 vigentes, en ese orden.
+El proceso se detiene ante un error. Antes de cambiar resultados copia `z_findings/results`
+y `z_findings/audits` a `z_findings/respaldos/<fecha UTC>/`; allí `ejecucion.json` registra
+pasos, salida y errores. Estos respaldos son locales y están excluidos de Git. No descarga
+datos nuevos. Los manifiestos de cada hito registran entradas y semillas.
+
+La muestra de 50 alertas se genera por separado desde el desplegable; no se sobrescribe
+la revisión existente. El tablero compara las huellas de sus entradas H4, pero la revisión
+externa y la aprobación académica siguen pendientes. Si una ejecución se interrumpe de forma
+abrupta, confirma que ya no esté activa antes de retirar `z_findings/respaldos/.flujo_en_curso`.
+En Docker Compose, la carpeta de respaldos también se conserva en el computador.
+
 Con Docker Desktop o un motor Docker disponible:
 
 ```powershell
